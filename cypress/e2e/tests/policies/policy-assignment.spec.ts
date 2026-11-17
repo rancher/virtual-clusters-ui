@@ -25,8 +25,7 @@ const TITLES = {
 
 const PARTIALLY_ASSIGNED = 'Policy couldn\'t be applied to some namespaces.';
 
-//  
-// the shell only reports the status of a failed request when the response has a body
+// need a response body for the shell to pass on the error
 function errorResponse(statusCode: number) {
   return {
     statusCode,
@@ -36,7 +35,8 @@ function errorResponse(statusCode: number) {
   };
 }
 
-// names of the namespaces in the PUTs an intercept alias recorded
+// names recorded by PUT request intercepts
+// namespaces are 'assigned' via PUT requests
 function namespaceNames(calls: any[]): string[] {
   return calls.map((call) => new URL(call.request.url).pathname.split('/').pop() as string);
 }
@@ -69,7 +69,7 @@ describe('policy assignment', { tags: ['@adminUser'] }, () => {
     });
   });
 
-  //  
+  //
   // every test starts with no project or namespace of the fixture assigned to a policy
   beforeEach(() => {
     loginAsAdmin();
@@ -224,7 +224,7 @@ describe('policy assignment', { tags: ['@adminUser'] }, () => {
       const failed = a.namespaces.slice(0, 2);
 
       cy.intercept({ method: 'PUT', pathname: namespacePath(hostClusterId, failed) }, errorResponse(500)).as('rejectNamespace');
-      //  
+      //
       // after a 500 the extension reads the namespace again to see whether the label was saved
       cy.intercept({ method: 'GET', pathname: namespacePath(hostClusterId, failed) }).as('verifyNamespace');
 
@@ -247,7 +247,7 @@ describe('policy assignment', { tags: ['@adminUser'] }, () => {
 
       cy.intercept({ method: 'PUT', pathname: namespacePath(hostClusterId, saved) }, (req) => {
         req.continue((res) => {
-          //  
+          //
           // the delay lets steve's cache see the saved label before the extension reads the namespace again
           res.setDelay(1000);
           res.send(errorResponse(500));
@@ -280,7 +280,7 @@ describe('policy assignment', { tags: ['@adminUser'] }, () => {
 
       notifications.notification(TITLES.projectsFailed, name).message()
         .should('contain', `There were errors updating some projects assigned to ${ name }.`);
-      //  
+      //
       // namespaces are saved after the projects, whether or not the projects were saved
       notifications.notification(TITLES.assigned, name).message()
         .should('contain', `${ name } successfully assigned to ${ 2 * N } namespaces.`);
@@ -336,7 +336,7 @@ describe('policy assignment', { tags: ['@adminUser'] }, () => {
       const name = newPolicyName('retry');
       const failed = b.namespaces.slice(-2);
 
-      //  
+      //
       // fail only the first save of each namespace, so the second save succeeds
       cy.intercept({
         method: 'PUT', pathname: namespacePath(hostClusterId, failed), times: failed.length
@@ -419,7 +419,7 @@ describe('policy assignment', { tags: ['@adminUser'] }, () => {
 
       checkNamespacePolicyLabels(hostClusterId, failed, name);
       checkNamespacePolicyLabels(hostClusterId, a.namespaces.slice(3), undefined);
-      //  
+      //
       // the project keeps its label, which is how the edit form finds it to retry the unassignment
       checkProjectPolicyLabel(a, name);
 

@@ -1,4 +1,4 @@
-import CruK3kPo from '../../po/cru-k3k.po';
+import CruK3kPo from '../../po/provisioning/cru-k3k.po';
 import { HOST_CLUSTER, openCreateForm } from '../../utils/provisioning';
 import { loginAsAdmin } from '../../utils/rancher-api';
 

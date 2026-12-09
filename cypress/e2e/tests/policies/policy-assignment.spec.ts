@@ -1,9 +1,9 @@
 import { LONG_TIMEOUT_OPT } from '@rancher/cypress/support/utils/timeouts';
 
-import PolicyNotificationsPo from '../../po/policy-notifications.po';
-import VirtualClusterPolicyCreatePagePo from '../../po/virtual-cluster-policy-create.po';
-import VirtualClusterPolicyEditPagePo from '../../po/virtual-cluster-policy-edit.po';
-import VirtualClustersPolicyListPagePo from '../../po/virtual-clusters-policy-list.po';
+import PolicyNotificationsPo from '../../po/policies/policy-notifications.po';
+import VirtualClusterPolicyCreatePagePo from '../../po/policies/virtual-cluster-policy-create.po';
+import VirtualClusterPolicyEditPagePo from '../../po/policies/virtual-cluster-policy-edit.po';
+import VirtualClustersPolicyListPagePo from '../../po/policies/virtual-clusters-policy-list.po';
 import { HOST_CLUSTER } from '../../utils/provisioning';
 import {
   clusterIdByName, createVirtualClusterPolicy, k3kIsInstalled, loginAsAdmin, uninstallK3k

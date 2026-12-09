@@ -4,7 +4,7 @@ import NameNsDescription from '@rancher/cypress/e2e/po/components/name-ns-descri
 
 import PolicyFormPo from './policy-form.po';
 
-//  
+//
 // the policy form on its own create or edit page
 // the provisioning form's drawer shows the same form in view mode, without these controls
 export default abstract class PolicyPagePo extends PolicyFormPo {

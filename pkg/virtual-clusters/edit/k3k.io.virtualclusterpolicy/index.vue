@@ -381,6 +381,7 @@ export default {
           mode="with-header"
           :expandable="true"
           :title="t('k3k.policy.headers.quotas')"
+          data-testid="k3k-policy-quota"
         >
           <Quota
             v-model:value="quota"

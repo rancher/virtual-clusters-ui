@@ -54,6 +54,7 @@ export default {
       v-if="assignedClusterCount"
       class="mt-20"
       color="warning"
+      data-testid="k3k-policy-remove-warning"
     >
       <t
         v-if="isBulk"

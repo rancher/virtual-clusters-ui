@@ -7,7 +7,7 @@ export class PolicyNotificationPo extends NotificationPo {
   }
 }
 
-//  
+//
 // notification center entries added when a policy is assigned to or unassigned from projects
 // pkg/virtual-clusters/edit/k3k.io.virtualclusterpolicy/Projects.vue
 // the notification center keeps entries from earlier runs, so an entry is found by its title and the policy name in its message

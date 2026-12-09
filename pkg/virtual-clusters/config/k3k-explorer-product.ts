@@ -1,4 +1,6 @@
 import { STATE, NAME as NAME_COL, AGE } from '@shell/config/table-headers';
+import { NAME as EXPLORER } from '@shell/config/product/explorer';
+import { DSL } from '@shell/store/type-map';
 import { K3K } from '../types';
 import { isRancherPrime } from '@shell/config/version';
 
@@ -7,7 +9,6 @@ export const NAME = 'virtualclusters';
 export async function init($plugin:any, store:any) {
   const {
     product,
-    configureType,
     virtualType,
     basicType,
     headers
@@ -52,7 +53,8 @@ export async function init($plugin:any, store:any) {
       AGE
     ]);
   } else {
-    configureType(K3K.POLICY, {
+    // type options are stored per product, and without prime the policy list is only shown in cluster explorer
+    DSL(store, EXPLORER).configureType(K3K.POLICY, {
       isCreatable: false, isEditable: false, isRemovable: false, canYaml: false
     });
   }

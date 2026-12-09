@@ -4,18 +4,22 @@ import ProductNavPo from '@rancher/cypress/e2e/po/side-bars/product-side-nav.po'
 import ResourceListMastheadPo from '@rancher/cypress/e2e/po/components/ResourceList/resource-list-masthead.po';
 import ResourceTablePo from '@rancher/cypress/e2e/po/components/resource-table.po';
 import { MEDIUM_TIMEOUT_OPT } from '@rancher/cypress/support/utils/timeouts';
-import { NAV_LABEL } from './virtual-clusters-landing.po';
+import { NAV_LABEL } from '../virtual-clusters-landing.po';
 
 // k3k.io.virtualclusterpolicy resolves to this via the extension's l10n.
 export const POLICY_NAV_LABEL = 'Virtual Cluster Policies';
 
+// the virtualclusters product is registered only on rancher prime
+// without it the policy type is listed in the explorer product
+export type PolicyListProduct = 'virtualclusters' | 'explorer';
+
 export default class VirtualClustersPolicyListPagePo extends PagePo {
-  private static createPath(clusterId: string) {
-    return `/c/${ clusterId }/virtualclusters/k3k.io.virtualclusterpolicy`;
+  private static createPath(clusterId: string, product: PolicyListProduct = 'virtualclusters') {
+    return `/c/${ clusterId }/${ product }/k3k.io.virtualclusterpolicy`;
   }
 
-  static goTo(clusterId: string): Cypress.Chainable<Cypress.AUTWindow> {
-    return super.goTo(VirtualClustersPolicyListPagePo.createPath(clusterId));
+  static goTo(clusterId: string, product?: PolicyListProduct): Cypress.Chainable<Cypress.AUTWindow> {
+    return super.goTo(VirtualClustersPolicyListPagePo.createPath(clusterId, product));
   }
 
   static navTo(clusterId: string) {
@@ -38,8 +42,8 @@ export default class VirtualClustersPolicyListPagePo extends PagePo {
     new VirtualClustersPolicyListPagePo(clusterId).waitForListPath();
   }
 
-  constructor(clusterId: string) {
-    super(VirtualClustersPolicyListPagePo.createPath(clusterId));
+  constructor(clusterId: string, product?: PolicyListProduct) {
+    super(VirtualClustersPolicyListPagePo.createPath(clusterId, product));
   }
 
   masthead() {

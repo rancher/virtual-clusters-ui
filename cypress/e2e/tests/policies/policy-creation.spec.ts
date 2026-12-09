@@ -1,5 +1,5 @@
-import PolicyFormPo, { NotAllowedSection } from '../../po/policy-form.po';
-import VirtualClusterPolicyCreatePagePo from '../../po/virtual-cluster-policy-create.po';
+import PolicyFormPo, { NotAllowedSection } from '../../po/policies/policy-form.po';
+import VirtualClusterPolicyCreatePagePo from '../../po/policies/virtual-cluster-policy-create.po';
 import { HOST_CLUSTER } from '../../utils/provisioning';
 import {
   apiRequest, clusterIdByName, deleteResource, k3kIsInstalled, loginAsAdmin, uninstallK3k, K3K_POLICY_TYPE

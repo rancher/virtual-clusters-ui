@@ -4,6 +4,7 @@ import CheckboxInputPo from '@rancher/cypress/e2e/po/components/checkbox-input.p
 import LabeledSelectPo from '@rancher/cypress/e2e/po/components/labeled-select.po';
 import RadioGroupInputPo from '@rancher/cypress/e2e/po/components/radio-group-input.po';
 
+import PolicyQuotaPo from './policy-quota.po';
 import ProjectStatusTablePo from './project-status-table.po';
 import StorageClassSyncPo from './storage-class-sync.po';
 
@@ -98,6 +99,10 @@ export default class PolicyFormPo extends ComponentPo {
 
   isolationCheckbox(): CheckboxInputPo {
     return new CheckboxInputPo('[data-testid="k3k-policy-isolation"]', this.self());
+  }
+
+  quota(): PolicyQuotaPo {
+    return new PolicyQuotaPo();
   }
 
   agentScheduling(): Cypress.Chainable {

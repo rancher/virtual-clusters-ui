@@ -7,6 +7,8 @@ import LabeledInputPo from '@rancher/cypress/e2e/po/components/labeled-input.po'
 import NameNsDescription from '@rancher/cypress/e2e/po/components/name-ns-description.po';
 import UnitInputPo from '@rancher/cypress/e2e/po/components/unit-input.po';
 
+import SecretMountsPo from './secret-mounts.po';
+
 export default class CruK3kPo extends PagePo {
   constructor() {
     super('[data-testid="cluster-manager-virtual-cluster"]');
@@ -173,6 +175,16 @@ export default class CruK3kPo extends PagePo {
 
   storageNoDefaultBanner(): BannersPo {
     return new BannersPo('[data-testid="k3k-storage-no-default-banner"]', this.self());
+  }
+
+  secretMounts(): SecretMountsPo {
+    return new SecretMountsPo();
+  }
+
+  selectTargetNamespace(name: string): Cypress.Chainable {
+    this.targetNamespaceSelect().toggle();
+
+    return this.targetNamespaceSelect().clickOptionWithLabel(name);
   }
 
   nodeSelectorTitle(): Cypress.Chainable {

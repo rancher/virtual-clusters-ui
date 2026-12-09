@@ -1,4 +1,4 @@
-import PolicyDrawerPo from '../../po/policy-drawer.po';
+import PolicyDrawerPo from '../../po/policies/policy-drawer.po';
 import { HOST_CLUSTER, openCreateForm } from '../../utils/provisioning';
 import {
   clusterIdByName, createNamespace, createProject, createVirtualClusterPolicy, deleteResource, k3kIsInstalled, loginAsAdmin,

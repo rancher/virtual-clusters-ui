@@ -335,6 +335,8 @@ export default {
       supportsTopology:               false, // k3k < 1.1.0 does not support fields configured in the 'Topology' tab
       supportsHcp:                    true, // k3k < 1.2.0 rejects hcp mode
       k3kVersion:                     '', // '' when k3k is not installed or its app cannot be read
+      // target namespace created by an earlier save attempt of this form and not deleted since
+      createdNamespace:               '',
       fvFormRuleSets:                 [
         {
           path:  'metadata.name',
@@ -623,12 +625,15 @@ export default {
       this.k3kClusterBeforeSave = cloneDeep(this.k3kCluster);
 
       const cluster = await this.findNormanCluster();
-      let createdNamespace = false;
 
       try {
         if (this.mode === _CREATE) {
+          const targetNamespace = this.k3kCluster.metadata.namespace;
+
           // create the target namespace first
-          createdNamespace = await this.$refs.clusterPolicy.createNamespaceIfNeeded();
+          if (targetNamespace !== this.createdNamespace && await this.$refs.clusterPolicy.createNamespaceIfNeeded()) {
+            this.createdNamespace = targetNamespace;
+          }
 
           // create the k3k cluster crd
           await this.createCluster();
@@ -659,7 +664,7 @@ export default {
         const cb = async(passed) => {
           if (!passed && this.mode === _CREATE) {
             try {
-              await this.deleteResourcesForRedo(createdNamespace);
+              await this.deleteResourcesForRedo();
             } catch (e) {
               this.errors.push(e);
 
@@ -681,12 +686,9 @@ export default {
     // the target namespace, and reset this.k3kCluster and this.localValue (prov cluster)
     // so that the user can retry clicking save
     // only used during create, never edit
-    async deleteResourcesForRedo(createdNamespace) {
+    async deleteResourcesForRedo() {
       const errors = [];
-
-      // capture this before deleteK3kCluster() potentially resets k3kCluster
-      // back to its pre-save (blank) state
-      const namespaceToClean = createdNamespace ? this.k3kCluster?.metadata?.namespace : null;
+      const namespaceToClean = this.createdNamespace;
 
       try {
         await this.deleteK3kCluster();
@@ -703,6 +705,7 @@ export default {
       if (namespaceToClean) {
         try {
           await this.deleteNamespace(namespaceToClean);
+          this.createdNamespace = '';
         } catch (e) {
           errors.push(e);
         }

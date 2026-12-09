@@ -1,6 +1,6 @@
 import { K3K_REPO_NAME } from '../../../../pkg/virtual-clusters/utils/k3k-chart';
 import VirtualClustersLandingPagePo from '../../po/virtual-clusters-landing.po';
-import VirtualClustersPolicyListPagePo from '../../po/virtual-clusters-policy-list.po';
+import VirtualClustersPolicyListPagePo from '../../po/policies/virtual-clusters-policy-list.po';
 import {
   stubK3kInstalled, stubK3kInstallRequests, K3K_NEWEST_IN_RANGE, K3K_OLDER_TAGS_KEY, K3K_VERSIONS
 } from '../../utils/k3k-install';

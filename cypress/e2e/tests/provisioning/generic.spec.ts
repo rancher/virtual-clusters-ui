@@ -1,7 +1,7 @@
 import ClusterManagerCreatePagePo from '@rancher/cypress/e2e/po/edit/provisioning.cattle.io.cluster/create/cluster-create.po';
 
 import { K3K_INCLUDE_PRERELEASE, K3K_MAX_VERSION, K3K_REPO_NAME } from '../../../../pkg/virtual-clusters/utils/k3k-chart';
-import CruK3kPo from '../../po/cru-k3k.po';
+import CruK3kPo from '../../po/provisioning/cru-k3k.po';
 import {
   stubK3kInstalled, stubK3kInstallRequests, stubSecondHostCluster, removeK3k, createK3kRepo, k3kChartFromIndex, waitForK3kDeployed,
   K3K_INSTALL_URL, K3K_NEWEST_IN_RANGE, K3K_OLDER_TAGS_KEY, K3K_REPO_URL_WITHOUT_CHARTS, K3K_VERSIONS, STUB_HOST_CLUSTER

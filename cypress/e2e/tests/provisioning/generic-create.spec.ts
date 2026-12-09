@@ -1,6 +1,6 @@
 import { EXTRA_LONG_TIMEOUT_OPT } from '@rancher/cypress/support/utils/timeouts';
 
-import CruK3kPo from '../../po/cru-k3k.po';
+import CruK3kPo from '../../po/provisioning/cru-k3k.po';
 import { HOST_CLUSTER, openCreateForm } from '../../utils/provisioning';
 import {
   clusterIdByName, createNamespace, createProject, createVirtualClusterPolicy, deleteResource, k3kIsInstalled, loginAsAdmin,
@@ -56,6 +56,21 @@ describe('virtual cluster creation', { tags: ['@adminUser'] }, () => {
     cruK3k.createTargetNamespace(vc.namespace);
 
     return cruK3k;
+  }
+
+  // ClusterPolicy posts to the singular type, /v1/namespace
+  //
+  function spyOnNamespaceCreation() {
+    cy.intercept({ method: 'POST', pathname: new RegExp(`^/k8s/clusters/${ hostClusterId }/v1/namespaces?$`) }).as('createNamespace');
+  }
+
+  function rejectK3kCluster() {
+    cy.intercept(
+      {
+        method: 'POST', pathname: `/k8s/clusters/${ hostClusterId }/v1/k3k.io.clusters`, times: 1
+      },
+      { statusCode: 500, body: { type: 'error', message: 'e2e: k3k cluster rejected' } }
+    ).as('rejectK3kCluster');
   }
 
   // verify that the ns, k3k cluster, and prov cluster objects were created
@@ -171,12 +186,8 @@ describe('virtual cluster creation', { tags: ['@adminUser'] }, () => {
     // the new namespace is left in place when the k3k cluster cannot be created
     it('creates the virtual cluster on the next attempt when the k3k cluster cannot be created', () => {
       newVirtualCluster('vc-redo-k3k').then((vc) => {
-        cy.intercept(
-          {
-            method: 'POST', pathname: `/k8s/clusters/${ hostClusterId }/v1/k3k.io.clusters`, times: 1
-          },
-          { statusCode: 500, body: { type: 'error', message: 'e2e: k3k cluster rejected' } }
-        ).as('rejectK3kCluster');
+        spyOnNamespaceCreation();
+        rejectK3kCluster();
 
         const cruK3k = fillCreateForm(vc);
 
@@ -186,10 +197,39 @@ describe('virtual cluster creation', { tags: ['@adminUser'] }, () => {
 
         checkK3kCluster(vc, false);
         checkProvisioningCluster(vc, false);
+        checkNamespace(vc, true);
 
         cruK3k.save().click();
 
         checkVirtualClusterCreated(vc);
+        cy.get('@createNamespace.all').should('have.length', 1);
+      });
+    });
+
+    it('removes the namespace created by an earlier attempt when the provisioning cluster cannot be created on a later one', () => {
+      newVirtualCluster('vc-redo-both').then((vc) => {
+        spyOnNamespaceCreation();
+        rejectK3kCluster();
+        cy.intercept(
+          {
+            method: 'POST', pathname: '/v1/provisioning.cattle.io.clusters', times: 1
+          },
+          { statusCode: 500, body: { type: 'error', message: 'e2e: provisioning cluster rejected' } }
+        ).as('rejectProvisioningCluster');
+
+        const cruK3k = fillCreateForm(vc);
+
+        cruK3k.save().click();
+        cy.wait('@rejectK3kCluster');
+        checkNamespace(vc, true);
+
+        cruK3k.save().click();
+        cy.wait('@rejectProvisioningCluster');
+
+        checkK3kCluster(vc, false);
+        checkProvisioningCluster(vc, false);
+        checkNamespace(vc, false);
+        cy.get('@createNamespace.all').should('have.length', 1);
       });
     });
   });

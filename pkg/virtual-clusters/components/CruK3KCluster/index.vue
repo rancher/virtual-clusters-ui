@@ -336,7 +336,8 @@ export default {
       supportsHcp:                    true, // k3k < 1.2.0 rejects hcp mode
       k3kVersion:                     '', // '' when k3k is not installed or its app cannot be read
       // target namespace created by an earlier save attempt of this form and not deleted since
-      createdNamespace:               '',
+      // { name, hostClusterId } - host cluster is also tracked to avoid deleting (or failing to create) a namespace in a different cluster
+      createdNamespace:               null,
       fvFormRuleSets:                 [
         {
           path:  'metadata.name',
@@ -629,10 +630,12 @@ export default {
       try {
         if (this.mode === _CREATE) {
           const targetNamespace = this.k3kCluster.metadata.namespace;
+          const hostClusterId = this.parentCluster?.mgmt?.id;
+          const createdEarlier = this.createdNamespace?.name === targetNamespace && this.createdNamespace?.hostClusterId === hostClusterId;
 
           // create the target namespace first
-          if (targetNamespace !== this.createdNamespace && await this.$refs.clusterPolicy.createNamespaceIfNeeded()) {
-            this.createdNamespace = targetNamespace;
+          if (!createdEarlier && await this.$refs.clusterPolicy.createNamespaceIfNeeded()) {
+            this.createdNamespace = { name: targetNamespace, hostClusterId };
           }
 
           // create the k3k cluster crd
@@ -705,7 +708,7 @@ export default {
       if (namespaceToClean) {
         try {
           await this.deleteNamespace(namespaceToClean);
-          this.createdNamespace = '';
+          this.createdNamespace = null;
         } catch (e) {
           errors.push(e);
         }
@@ -763,12 +766,11 @@ export default {
     },
 
     // best-effort rollback for a namespace ClusterPolicy created via createNamespaceIfNeeded
-    async deleteNamespace(name) {
+    // deleted on the host it was created on, which may no longer be the selected host
+    async deleteNamespace({ name, hostClusterId }) {
       try {
-        const cluster = await this.findNormanCluster();
-
         await this.$store.dispatch('management/request', {
-          url:    `/k8s/clusters/${ cluster?.id }/v1/${ NAMESPACE }/${ name }`,
+          url:    `/k8s/clusters/${ hostClusterId }/v1/${ NAMESPACE }/${ name }`,
           method: 'DELETE',
         });
       } catch (e) {

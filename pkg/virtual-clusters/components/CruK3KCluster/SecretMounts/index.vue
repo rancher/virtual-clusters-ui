@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useStore } from 'vuex';
 import SecretMountItem from './SecretMount.vue';
 import type { SecretMount } from '../../../types/k3k';
@@ -47,7 +47,7 @@ const loadingSecrets = ref(false);
 const secretErrors = ref<string[]>([]);
 
 async function fetchSecrets() {
-  if (!props.parentCluster || !props.targetNamespace) {
+  if (!props.parentCluster?.id || !props.targetNamespace) {
     secrets.value = [];
 
     return;
@@ -83,6 +83,10 @@ watch(
     fetchSecrets();
   }
 );
+
+// on edit, the host cluster and namespace are set before this component mounts, so the watch above never runs
+// the watch is not immediate because it also clears the saved mounts
+onMounted(fetchSecrets);
 
 function addMount() {
   const updated: SecretMount[] = [...props.secretMounts, { ...DEFAULT_MOUNT }];
@@ -144,6 +148,7 @@ function mountTitle(mount: SecretMount): {name: string, path?: string} {
     :expanded="true"
     type="secondary"
     :title="t('k3k.secretMounts.title')"
+    data-testid="k3k-secret-mounts"
   >
     <template #counter>
       <RcCounterBadge
@@ -155,6 +160,7 @@ function mountTitle(mount: SecretMount): {name: string, path?: string} {
       <div
         v-if="secretErrors.length"
         class="banner bg-error"
+        data-testid="k3k-secret-mounts-error"
       >
         {{ secretErrors.join('. ') }}
       </div>
@@ -174,6 +180,7 @@ function mountTitle(mount: SecretMount): {name: string, path?: string} {
           :title="mountTitle(mount).name"
           mode="with-header"
           class="secret-mount"
+          :data-testid="`k3k-secret-mount-${ i }`"
         >
           <template #title>
             <span class="mount-title">
@@ -212,6 +219,7 @@ function mountTitle(mount: SecretMount): {name: string, path?: string} {
           size="small"
           variant="secondary"
           left-icon="plus"
+          data-testid="k3k-secret-mounts-add"
           @click="addMount"
         >
           {{ t('k3k.secretMounts.addLabel') }}

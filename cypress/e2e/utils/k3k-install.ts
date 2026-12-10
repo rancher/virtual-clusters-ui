@@ -57,18 +57,18 @@ export interface K3kInstallStub {
 
 const clusterPrefix = (clusterId: string) => `k8s/clusters/${ clusterId }/v1`;
 
+// cypress lodash-merges a replaced res.body into the response it sends, so a key left out of the replacement is kept
+// the body is changed in place so the k3k-system entry can be removed
 function setK3kAppCount(res: { body: any }, installed: boolean) {
-  const counts = res.body?.counts || {};
-  const apps = counts[APP_TYPE] || { summary: { count: 0 }, namespaces: {} };
-  const namespaces = { ...apps.namespaces };
+  const counts = res.body.counts = res.body.counts || {};
+  const apps = counts[APP_TYPE] = counts[APP_TYPE] || { summary: { count: 0 }, namespaces: {} };
+  const namespaces = apps.namespaces = apps.namespaces || {};
 
   if (installed) {
     namespaces[K3K_CHART_NAMESPACE] = { count: 1 };
   } else {
     delete namespaces[K3K_CHART_NAMESPACE];
   }
-
-  res.body = { ...res.body, counts: { ...counts, [APP_TYPE]: { ...apps, namespaces } } };
 }
 
 // any app in the correct namespace counts as k3k being installed (more performant than iterating thru every single app looking for a specific chart)

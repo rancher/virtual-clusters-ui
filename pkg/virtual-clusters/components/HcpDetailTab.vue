@@ -347,6 +347,7 @@ if (parentClusterId.value && targetNamespace.value && clusterName.value) {
       v-else-if="noHostAccess"
       color="error"
       label-key="k3k.hcp.registration.noHostAccess"
+      data-testid="k3k-hcp-no-host-access"
     />
     <RcContentGroup
       v-else
@@ -354,6 +355,7 @@ if (parentClusterId.value && targetNamespace.value && clusterName.value) {
       <p
         v-if="error"
         class="text-error"
+        data-testid="k3k-hcp-error"
       >
         {{ error }}
       </p>
@@ -400,6 +402,7 @@ if (parentClusterId.value && targetNamespace.value && clusterName.value) {
         expandable
         :expanded="false"
         :title="t('k3k.hcp.advanced.title')"
+        data-testid="k3k-hcp-advanced"
       >
         <RcContentGroup>
           <p class="text-muted">
@@ -411,16 +414,19 @@ if (parentClusterId.value && targetNamespace.value && clusterName.value) {
               v-model:value="nodeName"
               :label="t('k3k.hcp.advanced.nodeName')"
               :mode="editMode"
+              data-testid="k3k-hcp-node-name"
             />
             <LabeledInput
               v-model:value="nodeExternalIp"
               :label="t('k3k.hcp.advanced.nodeExternalIp')"
               :mode="editMode"
+              data-testid="k3k-hcp-node-external-ip"
             />
             <LabeledInput
               v-model:value="nodeIp"
               :label="t('k3k.hcp.advanced.nodeIp')"
               :mode="editMode"
+              data-testid="k3k-hcp-node-ip"
             />
           </div>
 
@@ -428,6 +434,7 @@ if (parentClusterId.value && targetNamespace.value && clusterName.value) {
             v-model:value="insecure"
             :mode="editMode"
             :label="t('k3k.hcp.advanced.insecure')"
+            data-testid="k3k-hcp-insecure"
           />
 
           <RcSection
@@ -435,6 +442,7 @@ if (parentClusterId.value && targetNamespace.value && clusterName.value) {
             mode="with-header"
             expandable
             :title="t('k3k.hcp.advanced.labels.title')"
+            data-testid="k3k-hcp-node-labels"
           >
             <RcContentGroup>
               <p class="text-muted">
@@ -456,6 +464,7 @@ if (parentClusterId.value && targetNamespace.value && clusterName.value) {
             mode="with-header"
             expandable
             :title="t('k3k.hcp.advanced.taints.title')"
+            data-testid="k3k-hcp-taints"
           >
             <RcContentGroup>
               <p class="text-muted">

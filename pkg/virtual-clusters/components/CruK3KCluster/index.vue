@@ -335,6 +335,9 @@ export default {
       supportsTopology:               false, // k3k < 1.1.0 does not support fields configured in the 'Topology' tab
       supportsHcp:                    true, // k3k < 1.2.0 rejects hcp mode
       k3kVersion:                     '', // '' when k3k is not installed or its app cannot be read
+      // target namespace created by an earlier save attempt of this form and not deleted since
+      // { name, hostClusterId } - host cluster is also tracked to avoid deleting (or failing to create) a namespace in a different cluster
+      createdNamespace:               null,
       fvFormRuleSets:                 [
         {
           path:  'metadata.name',
@@ -623,12 +626,17 @@ export default {
       this.k3kClusterBeforeSave = cloneDeep(this.k3kCluster);
 
       const cluster = await this.findNormanCluster();
-      let createdNamespace = false;
 
       try {
         if (this.mode === _CREATE) {
+          const targetNamespace = this.k3kCluster.metadata.namespace;
+          const hostClusterId = this.parentCluster?.mgmt?.id;
+          const createdEarlier = this.createdNamespace?.name === targetNamespace && this.createdNamespace?.hostClusterId === hostClusterId;
+
           // create the target namespace first
-          createdNamespace = await this.$refs.clusterPolicy.createNamespaceIfNeeded();
+          if (!createdEarlier && await this.$refs.clusterPolicy.createNamespaceIfNeeded()) {
+            this.createdNamespace = { name: targetNamespace, hostClusterId };
+          }
 
           // create the k3k cluster crd
           await this.createCluster();
@@ -659,7 +667,7 @@ export default {
         const cb = async(passed) => {
           if (!passed && this.mode === _CREATE) {
             try {
-              await this.deleteResourcesForRedo(createdNamespace);
+              await this.deleteResourcesForRedo();
             } catch (e) {
               this.errors.push(e);
 
@@ -681,12 +689,9 @@ export default {
     // the target namespace, and reset this.k3kCluster and this.localValue (prov cluster)
     // so that the user can retry clicking save
     // only used during create, never edit
-    async deleteResourcesForRedo(createdNamespace) {
+    async deleteResourcesForRedo() {
       const errors = [];
-
-      // capture this before deleteK3kCluster() potentially resets k3kCluster
-      // back to its pre-save (blank) state
-      const namespaceToClean = createdNamespace ? this.k3kCluster?.metadata?.namespace : null;
+      const namespaceToClean = this.createdNamespace;
 
       try {
         await this.deleteK3kCluster();
@@ -703,6 +708,7 @@ export default {
       if (namespaceToClean) {
         try {
           await this.deleteNamespace(namespaceToClean);
+          this.createdNamespace = null;
         } catch (e) {
           errors.push(e);
         }
@@ -760,12 +766,11 @@ export default {
     },
 
     // best-effort rollback for a namespace ClusterPolicy created via createNamespaceIfNeeded
-    async deleteNamespace(name) {
+    // deleted on the host it was created on, which may no longer be the selected host
+    async deleteNamespace({ name, hostClusterId }) {
       try {
-        const cluster = await this.findNormanCluster();
-
         await this.$store.dispatch('management/request', {
-          url:    `/k8s/clusters/${ cluster?.id }/v1/${ NAMESPACE }/${ name }`,
+          url:    `/k8s/clusters/${ hostClusterId }/v1/${ NAMESPACE }/${ name }`,
           method: 'DELETE',
         });
       } catch (e) {
@@ -889,7 +894,6 @@ export default {
             v-model:persistence-type="k3kCluster.spec.persistence.type"
             v-model:storage-request-size="k3kCluster.spec.persistence.storageRequestSize"
             :parent-cluster="parentCluster"
-            :prov-clusters="provClusters"
             :mode="mode"
           />
         </RcSection>

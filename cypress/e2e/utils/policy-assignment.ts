@@ -8,7 +8,7 @@ export const NAMESPACES_PER_PROJECT = 12;
 export interface AssignmentProject {
   // v3 id, c-m-xxx:p-xxx
   id: string;
-  //  
+  //
   // steve id, c-m-xxx/p-xxx, the form the extension stores in the policy annotation
   steveId: string;
   displayName: string;
@@ -20,7 +20,7 @@ export interface AssignmentFixture {
   a: AssignmentProject;
   b: AssignmentProject;
   c: AssignmentProject;
-  //  
+  //
   // a project with no namespaces, which the policy form does not offer
   empty: AssignmentProject;
 }
@@ -47,13 +47,13 @@ export function fixtureNamespaces(fixture: AssignmentFixture): string[] {
   return fixtureProjects(fixture).reduce((all, p) => all.concat(p.namespaces), [] as string[]);
 }
 
-//  
+//
 // path of the namespace PUTs the policy form sends, for cy.intercept
 export function namespacePath(clusterId: string, names: string[]): RegExp {
   return new RegExp(`^/${ hostPrefix(clusterId) }/namespaces/(${ names.join('|') })$`);
 }
 
-//  
+//
 // path of the norman project PUT the policy form sends when it labels a project
 // the id separator may be url encoded
 export function projectPath(project: AssignmentProject): RegExp {
@@ -90,7 +90,7 @@ export function createAssignmentFixture(clusterId: string, root: string): Cypres
   return cy.wrap(fixture);
 }
 
-//  
+//
 // steve adds fields that are not part of the kubernetes object
 function forUpdate(body: any) {
   const {
@@ -124,7 +124,7 @@ function setPolicyLabel(url: string, policyName: string | null, attempts = 3): C
     return apiRequest({
       method: 'PUT', url, body, failOnStatusCode: false
     }).then((put) => {
-      //  
+      //
       // rancher controllers update new namespaces and projects soon after they are created
       if (put.status === 409 && attempts > 1) {
         return setPolicyLabel(url, policyName, attempts - 1);
@@ -144,7 +144,7 @@ export function setProjectPolicyLabel(project: AssignmentProject, policyName: st
 }
 
 /**
- *  
+ *
  * the state the policy form leaves after it assigns `policyName` to `projects`
  * namespaces in `unassigned` keep no label, as when their save failed
  */
@@ -163,7 +163,7 @@ function listNamespaces(clusterId: string): Cypress.Chainable<any[]> {
   return apiRequest({ url: `/${ hostPrefix(clusterId) }/namespaces` }).then((resp) => resp.body?.data || []);
 }
 
-//  
+//
 // remove the policy label from every project and namespace in the fixture
 // delete policies only after this: k3k removes the label from a deleted policy's namespaces, which conflicts with these updates
 export function clearAssignments(fixture: AssignmentFixture) {
@@ -191,7 +191,7 @@ export function deleteAssignmentFixture(fixture: AssignmentFixture) {
 }
 
 /**
- *  
+ *
  * poll until every namespace in `namespaces` has `policyName` as its policy label, or no label when `policyName` is undefined
  * the namespace list is served from steve's cache, which can trail a save by a moment
  */

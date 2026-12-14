@@ -15,7 +15,6 @@ const PERSISTENCE_TYPES = {
 // labeledselect value used to unset a storage class name in the spec, in which case k3k uses the host cluster default
 const HOST_DEFAULT = '_host-default_';
 
-//
 // labeledselect value for ephemeral persistence, which uses no storage class
 const EPHEMERAL = '_ephemeral_';
 
@@ -68,8 +67,10 @@ export default {
         }
 
         // clear out the storage class selection when switching host clusters
-        if (old?.id) {
+        // a class picked on the old host no longer applies, so the new host's default persistence is used instead
+        if (old?.id && this.storageClassName) {
           this.$emit('update:storageClassName', undefined);
+          this.persistenceChosen = false;
         }
 
         this.fetchStorageClasses();
@@ -83,7 +84,9 @@ export default {
       storageClassErrors:    [],
       loadingStorageClasses: false,
       storageClassesLoaded:  false,
-      storageClasses:        []
+      storageClasses:        [],
+      // true once the user picks an option, after which the default persistence is no longer applied
+      persistenceChosen:     false
     };
   },
 
@@ -162,6 +165,7 @@ export default {
 
         this.storageClasses = res?.data || [];
         this.storageClassesLoaded = true;
+        this.applyDefaultPersistence();
       } catch (err) {
         if (this.parentCluster?.id === hostId) {
           this.storageClassErrors.push(this.t('k3k.errors.loadingStorageClasses', { cluster: clusterName }) + (err?.data || err));
@@ -173,8 +177,19 @@ export default {
       }
     },
 
+    // on create, use the host's default storage class if it has one, and ephemeral persistence if it does not
+    // dynamic persistence with no storage class and no host default leaves the server pvc pending, so the cluster never starts
+    applyDefaultPersistence() {
+      if (this.mode !== _CREATE || this.persistenceChosen || this.storageClassName) {
+        return;
+      }
+
+      this.$emit('update:persistenceType', this.defaultStorageClass ? PERSISTENCE_TYPES.DYNAMIC : PERSISTENCE_TYPES.EPHEMERAL);
+    },
+
     updateStorageClass(e) {
-      //
+      this.persistenceChosen = true;
+
       // k3k reads storageClassName only in dynamic mode
       if (e === EPHEMERAL) {
         this.$emit('update:persistenceType', PERSISTENCE_TYPES.EPHEMERAL);

@@ -46,7 +46,6 @@ export default function(plugin: IPlugin): void {
 
   // Register a model extension for the provisioning model
   plugin.addModelExtension('provisioning.cattle.io.cluster', VClusterModelExtension as unknown as ModelExtensionConstructor);
-  //
   // the provisioning cluster's provider getters delegate to its management cluster, which reads the extensions registered for its own type
   plugin.addModelExtension('management.cattle.io.cluster', VClusterModelExtension as unknown as ModelExtensionConstructor);
 

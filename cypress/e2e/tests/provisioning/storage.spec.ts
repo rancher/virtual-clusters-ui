@@ -73,9 +73,20 @@ describe('server persistence', { tags: ['@adminUser'] }, () => {
     cruK3k.storageRequestSize().self().should('exist');
   });
 
-  it('warns when the host cluster has no default storage class', () => {
+  it('defaults to Ephemeral when the host cluster has no default storage class', () => {
     const cruK3k = openPersistenceSection([storageClass(OTHER_CLASS)]);
 
+    // dynamic persistence with no storage class would leave the server pvc pending
+    cruK3k.storageClassSelect().checkOptionSelected(EPHEMERAL);
+    cruK3k.storageRequestSize().self().should('not.exist');
+    cruK3k.storageNoDefaultBanner().self().should('not.exist');
+  });
+
+  it('warns when the host default is chosen and the host cluster has no default storage class', () => {
+    const cruK3k = openPersistenceSection([storageClass(OTHER_CLASS)]);
+
+    cruK3k.storageClassSelect().toggle();
+    cruK3k.storageClassSelect().clickOptionWithLabel(HOST_DEFAULT);
     cruK3k.storageClassSelect().checkOptionSelected(HOST_DEFAULT);
     cruK3k.storageNoDefaultBanner().self().scrollIntoView().should('be.visible');
 

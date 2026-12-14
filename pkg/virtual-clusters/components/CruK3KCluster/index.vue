@@ -633,6 +633,11 @@ export default {
           const hostClusterId = this.parentCluster?.mgmt?.id;
           const createdEarlier = this.createdNamespace?.name === targetNamespace && this.createdNamespace?.hostClusterId === hostClusterId;
 
+          // the target changed since an earlier attempt created a namespace, which is no longer used
+          if (this.createdNamespace && !createdEarlier) {
+            await this.deleteStaleNamespace();
+          }
+
           // create the target namespace first
           if (!createdEarlier && await this.$refs.clusterPolicy.createNamespaceIfNeeded()) {
             this.createdNamespace = { name: targetNamespace, hostClusterId };
@@ -776,6 +781,19 @@ export default {
       } catch (e) {
         throw new Error(`${ this.t('k3k.errors.deletingNamespace') }\n${ e?.message || e }`, { cause: e });
       }
+    },
+
+    // best-effort: failing to remove the unused namespace must not block creating the cluster in the new target
+    async deleteStaleNamespace() {
+      try {
+        await this.deleteNamespace(this.createdNamespace);
+      } catch (e) {
+        if (e?.cause?.status !== 404) {
+          console.warn('Unable to delete unused namespace', this.createdNamespace, e); // eslint-disable-line no-console
+        }
+      }
+
+      this.createdNamespace = null;
     },
 
     resetSync() {

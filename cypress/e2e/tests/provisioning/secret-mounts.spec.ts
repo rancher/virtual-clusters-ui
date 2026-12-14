@@ -17,7 +17,7 @@ const SECRETS = ['registries-config', 'ca-bundle', 'addons'];
 const PLACEHOLDER_TITLE = 'Select a secret...';
 
 // the host namespace and secret lists are replaced, so no namespace or secret has to exist on the host
-//   
+//
 function stubHostLists(secrets: Record<string, any> = {
   body: {
     type: 'collection',
@@ -164,7 +164,7 @@ describe('secret mounts', { tags: ['@adminUser'] }, () => {
 
     describe('saving', () => {
       // the k3k cluster is rejected so nothing is created on the host
-      //   
+      //
       function saveAndCaptureK3kCluster(cruK3k: CruK3kPo): Cypress.Chainable<any> {
         cy.intercept({ method: 'POST', pathname: `/k8s/clusters/${ hostClusterId }/v1/k3k.io.clusters` }, {
           statusCode: 500,
@@ -217,7 +217,7 @@ describe('secret mounts', { tags: ['@adminUser'] }, () => {
   });
 
   // the provisioning cluster is a stub and the k3k cluster behind it is replaced by a fixture
-  //   
+  //
   describe('on edit', () => {
     const SAVED_MOUNTS = [
       {
@@ -321,7 +321,7 @@ describe('secret mounts', { tags: ['@adminUser'] }, () => {
     });
 
     // the k3k cluster is a fixture, so its update is answered here
-    //   
+    //
     it('saves a secret selected for a saved mount', () => {
       cy.intercept({ method: 'PUT', pathname: `/k8s/clusters/${ hostClusterId }/v1/k3k.io.clusters/${ NAMESPACE_A }/${ clusterName }` }, (req) => {
         req.reply({ statusCode: 200, body: req.body });

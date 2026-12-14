@@ -10,7 +10,6 @@ import {
 const RESOURCE_ALLOCATION = 'Resource Allocation';
 
 // labels of GENERIC_QUOTA_TYPES in pkg/virtual-clusters/utils/quota.js
-//   
 const TYPE_COUNT = 17;
 const CONFIG_MAPS = 'ConfigMap Count';
 const CPU = 'CPU';
@@ -173,7 +172,6 @@ describe('policy quota', { tags: ['@adminUser'] }, () => {
     quota.rows().should('have.length', 2);
 
     // rows follow the key order of the policy the api returns, not the order the keys were written in
-    //   
     [0, 1].forEach((i) => {
       quota.typeSelect(i).self().find('.vs__selected').invoke('text')
         .then((label) => {

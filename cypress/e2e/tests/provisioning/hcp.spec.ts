@@ -167,7 +167,7 @@ describe('HCP mode', () => {
 
     // SafeConcatName in k3k pkg/controller/controller.go
     // names longer than 63 characters are cut and end in part of their sha256 digest
-    //   
+    //
     function k3kName(...parts: string[]): Cypress.Chainable<string> {
       const fullPath = ['k3k', ...parts].join('-');
 
@@ -477,7 +477,7 @@ describe('HCP mode', () => {
         detailPage.hcpRegistrationTitle().should('be.visible');
 
         // longer than POLL_INTERVAL in HcpDetailTab.vue
-        //   
+        //
         cy.wait(6000); // eslint-disable-line cypress/no-unnecessary-waiting
         cy.get('@k3kCluster.all').should('have.length', 1);
       });
@@ -576,7 +576,7 @@ describe('HCP mode', () => {
     });
 
     // the service and token secret names are cut to 63 characters the way k3k cuts them
-    //   
+    //
     describe('with a long virtual cluster name', () => {
       let longName = '';
       let longNamePage: VirtualClusterDetailPagePo;

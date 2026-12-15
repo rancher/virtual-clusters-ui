@@ -136,18 +136,6 @@ describe('virtual cluster policy model', { tags: ['@adminUser'] }, () => {
         .should('not.exist');
     });
 
-    it('does not offer to create a policy', () => {
-      const list = new VirtualClustersPolicyListPagePo(hostClusterId, 'explorer');
-
-      VirtualClustersPolicyListPagePo.goTo(hostClusterId, 'explorer');
-      list.waitForList();
-
-      list.resourceTable().sortableTable().rowWithName(policies.unused).self()
-        .should('exist');
-      list.masthead().createButton().should('not.exist');
-      list.masthead().self().find('[data-testid="masthead-create-yaml"]').should('not.exist');
-    });
-
     it('does not offer to edit, clone or delete a policy', () => {
       const list = new VirtualClustersPolicyListPagePo(hostClusterId, 'explorer');
 

@@ -53,6 +53,7 @@ const roleOptions: { label: string; value: SecretMountRole }[] = [
       :mode="mode"
       :reduce="(s: string) => s"
       class="k3k-half"
+      data-testid="k3k-secret-mount-secret"
       @update:value="emit('update:secretName', $event)"
     />
   </div>
@@ -64,6 +65,7 @@ const roleOptions: { label: string; value: SecretMountRole }[] = [
         placeholder-key="k3k.secretMounts.mountPath.placeholder"
         :mode="mode"
         class="k3k-half mmb-1"
+        data-testid="k3k-secret-mount-path"
         @update:value="emit('update:mountPath', $event)"
       />
     </div>
@@ -82,6 +84,7 @@ const roleOptions: { label: string; value: SecretMountRole }[] = [
         placeholder-key="k3k.secretMounts.subPath.placeholder"
         :mode="mode"
         class="k3k-half mmb-1"
+        data-testid="k3k-secret-mount-sub-path"
         @update:value="emit('update:subPath', $event)"
       />
     </div>
@@ -99,6 +102,7 @@ const roleOptions: { label: string; value: SecretMountRole }[] = [
       :options="roleOptions"
       :mode="mode"
       name="secretMountRole"
+      data-testid="k3k-secret-mount-role"
       @update:value="emit('update:role', $event)"
     >
       <template #label>

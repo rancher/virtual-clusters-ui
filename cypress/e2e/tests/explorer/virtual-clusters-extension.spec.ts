@@ -4,7 +4,7 @@ import { EXTRA_LONG_TIMEOUT_OPT } from '@rancher/cypress/support/utils/timeouts'
 
 import ExtensionsPagePo from '../../po/extensions-page.po';
 import VirtualClustersLandingPagePo, { NAV_LABEL } from '../../po/virtual-clusters-landing.po';
-import VirtualClustersPolicyListPagePo, { POLICY_NAV_LABEL } from '../../po/virtual-clusters-policy-list.po';
+import VirtualClustersPolicyListPagePo, { POLICY_NAV_LABEL } from '../../po/policies/virtual-clusters-policy-list.po';
 import {
   loginAsAdmin, rancherVersion, clusterIdByName, waitForClusterActive, waitForClusterConnected, deleteResource, createAwsHostCluster,
   uninstallK3k, waitForResourceState, waitForSchema, K3K_CHART_NAME, K3K_NAMESPACE, K3K_POLICY_TYPE

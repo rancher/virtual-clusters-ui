@@ -8,6 +8,8 @@ import { Banner } from '@components/Banner';
 import { sortBy } from '@shell/utils/sort';
 import { mapGetters } from 'vuex';
 import isEmpty from 'lodash/isEmpty';
+import { filterHiddenLocalCluster, filterOnlyKubernetesClusters } from '@shell/utils/cluster';
+import pkgjson from '../package.json';
 import {
   K3K_REPO_NAME,
   K3K_REPO_URL,
@@ -25,7 +27,8 @@ const DOWNLOAD_MAX_RETRIES = 10;
 const DOWNLOAD_FAILED_MAX_RETRIES = 3; // the repo download can temporarily fail and be auto-retried by the backend after 1s, so we poll a few more times
 const RETRY_WAIT = 1000;
 
-const INCLUDE_LOCAL = process.env.dev;
+// local is offered as a host only to dev builds and -dev* extension versions
+const INCLUDE_LOCAL = !!process.env.dev || /-dev[0-9A-Za-z.]*$/.test(pkgjson?.version || '');
 
 export default {
   name: 'K3kHostClusterAndInstallk3k',
@@ -175,7 +178,10 @@ export default {
       this.loadingClusters = true;
       const out = [];
 
-      for (const pCluster of this.clusters) {
+      const kubeMgmtIds = new Set(filterOnlyKubernetesClusters(this.clusters.map((c) => c.mgmt).filter((m) => !!m), this.$store).map((m) => m.id));
+      const hostCandidates = filterHiddenLocalCluster(this.clusters, this.$store).filter((c) => kubeMgmtIds.has(c.mgmt?.id));
+
+      for (const pCluster of hostCandidates) {
         const mgmt = pCluster.mgmt;
 
         // installk3k function will update k3kInstalled and canCreateK3kCluster properties when it successfully installs k3k
@@ -188,7 +194,7 @@ export default {
         out.push({
           isVirtual: !!pCluster.metadata?.annotations?.[PARENT_CLUSTER],
           isLocal:   pCluster.name === 'local',
-          isReady:   mgmt.isReady,
+          isReady:   !!mgmt?.isReady,
           label:     this.getClusterDisplayName(pCluster),
           value:     pCluster,
           k3kInstalled,

@@ -62,11 +62,13 @@ export default {
       :value="type"
       :mode="mode"
       :options="types"
+      data-testid="k3k-policy-quota-type"
       @update:value="updateType($event)"
     />
     <UnitInput
       :value="value[type]"
       :mode="mode"
+      data-testid="k3k-policy-quota-limit"
       :placeholder="typeOption.placeholder"
       :increment="typeOption.increment"
       :input-exponent="typeOption.inputExponent"

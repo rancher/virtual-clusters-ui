@@ -73,5 +73,6 @@ Thumbs.db
 dist-pkg
 
 cypress/screenshots/
+cypress/videos/
 cypress/reports/
 browser-logs/

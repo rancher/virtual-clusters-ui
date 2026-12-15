@@ -47,6 +47,16 @@ jobs:
       - name: Install packages
         run: yarn install --frozen-lockfile
 
+      # chrome 158 rejects Storage.clearDataForOrigin with origin '*' ("* is not a valid URL")
+      # https://github.com/cypress-io/cypress/issues/35195
+      # no point trying to upgrade Cypress here until the dashboard upgrades a new version of @rancher/cypress is released
+      # same pin as rancher/dashboard .github/workflows/test.yaml, https://github.com/rancher/dashboard/issues/19998
+      - name: Install Chrome
+        uses: ./.github/actions/install-chrome
+        with:
+          chrome-version: '157.0.8103.78-1'
+          chrome-version-checksum: '4d740636b5c96f687798602c5aad6a5a270f44dd02e48db0638ae77aa4867b1b'
+
       - name: Resolve a Rancher URL reachable from k3d's containers
         run: |
           # k3s (hosting Rancher) runs natively on this runner, but the k3d

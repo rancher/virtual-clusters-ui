@@ -47,7 +47,8 @@ jobs:
       - name: Install packages
         run: yarn install --frozen-lockfile
 
-       # same pin rancher/dashboard used to avoid a cypress bug in the version used here - .github/workflows/test.yaml, https://github.com/rancher/dashboard/issues/19998
+      # same chrome pin rancher/dashboard uses (.github/workflows/test.yaml) to avoid https://github.com/cypress-io/cypress/issues/35195
+      # remove this step when cypress is 15.21.2+ (15.x) or 16.3.0+ (16.x), https://github.com/rancher/virtual-clusters-ui/issues/290
       - name: Install Chrome
         uses: ./.github/actions/install-chrome
         with:
